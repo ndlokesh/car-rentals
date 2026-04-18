@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Dashboard – LuxeDrive India</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<!-- ===== SIDEBAR ===== -->
+<div class="dashboard-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">🚘 Luxe<span>Drive</span></div>
+    <ul class="sidebar-nav">
+      <div class="sidebar-section">Main</div>
+      <li><a href="dashboard.html" class="active" id="nav-overview"><span class="icon">📊</span> Overview</a></li>
+      <li><a href="../index.html#fleet" id="nav-fleet"><span class="icon">🚗</span> Browse Fleet</a></li>
+      <div class="sidebar-section">My Account</div>
+      <li><a href="#" id="nav-bookings" onclick="showSection('bookings')"><span class="icon">📋</span> My Bookings</a></li>
+      <li><a href="#" id="nav-profile" onclick="showSection('profile')"><span class="icon">👤</span> Profile</a></li>
+      <div class="sidebar-section">Support</div>
+      <li><a href="mailto:info@luxedrive.in"><span class="icon">📧</span> Contact Support</a></li>
+      <li><a href="#" onclick="confirmAction('Are you sure you want to sign out?', () => Auth.logout())"><span class="icon">🚪</span> Sign Out</a></li>
+    </ul>
+  </aside>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content">
+
+    <!-- OVERVIEW SECTION -->
+    <div id="section-overview">
+      <div class="page-header">
+        <div>
+          <h1 id="welcome-heading">Welcome back!</h1>
+          <p class="page-subtitle">Manage your bookings and account from here.</p>
+        </div>
+        <a href="../index.html#fleet" class="btn btn-primary">🚗 Book New Car</a>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid" id="user-stats">
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-card-icon">📋</div>
+            <span class="stat-card-trend">Total</span>
+          </div>
+          <h3 id="stat-total">—</h3>
+          <p>Total Bookings</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-card-icon">✅</div>
+            <span class="stat-card-trend">Done</span>
+          </div>
+          <h3 id="stat-completed">—</h3>
+          <p>Completed</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-card-icon">🔄</div>
+            <span class="stat-card-trend">Live</span>
+          </div>
+          <h3 id="stat-active">—</h3>
+          <p>Active/Pending</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <div class="stat-card-icon">💰</div>
+            <span class="stat-card-trend">Spent</span>
+          </div>
+          <h3 id="stat-spent">—</h3>
+          <p>Total Spent</p>
+        </div>
+      </div>
+
+      <!-- Recent Bookings -->
+      <div class="table-card">
+        <div class="table-card-header">
+          <h3>Recent Bookings</h3>
+          <button onclick="showSection('bookings')" class="btn btn-ghost btn-sm">View All</button>
+        </div>
+        <div id="recent-bookings">
+          <div class="loading-spinner"><div class="spinner"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MY BOOKINGS SECTION -->
+    <div id="section-bookings" class="hidden">
+      <div class="page-header">
+        <div>
+          <h1>My Bookings</h1>
+          <p class="page-subtitle">Track all your vehicle reservations here.</p>
+        </div>
+        <a href="../index.html#fleet" class="btn btn-primary">+ New Booking</a>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;" id="booking-filters">
+        <button class="filter-btn active" onclick="filterBookings('')">All</button>
+        <button class="filter-btn" onclick="filterBookings('pending')">Pending</button>
+        <button class="filter-btn" onclick="filterBookings('confirmed')">Confirmed</button>
+        <button class="filter-btn" onclick="filterBookings('active')">Active</button>
+        <button class="filter-btn" onclick="filterBookings('completed')">Completed</button>
+        <button class="filter-btn" onclick="filterBookings('cancelled')">Cancelled</button>
+      </div>
+
+      <div id="bookings-list">
+        <div class="loading-spinner"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+    <!-- PROFILE SECTION -->
+    <div id="section-profile" class="hidden">
+      <div class="page-header">
+        <div>
+          <h1>My Profile</h1>
+          <p class="page-subtitle">View and update your account details.</p>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:800px;">
+        <div class="table-card" style="padding:28px;">
+          <h3 style="margin-bottom:20px;font-family:Inter,sans-serif;font-weight:600;">Account Details</h3>
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div>
+              <div style="font-size:0.72rem;color:var(--text-dim);text-transform:uppercase;margin-bottom:4px;">Full Name</div>
+              <div style="font-weight:500;" id="profile-name">—</div>
+            </div>
+            <div>
+              <div style="font-size:0.72rem;color:var(--text-dim);text-transform:uppercase;margin-bottom:4px;">Email</div>
+              <div style="font-weight:500;" id="profile-email">—</div>
+            </div>
+            <div>
+              <div style="font-size:0.72rem;color:var(--text-dim);text-transform:uppercase;margin-bottom:4px;">Phone</div>
+              <div style="font-weight:500;" id="profile-phone">—</div>
+            </div>
+            <div>
+              <div style="font-size:0.72rem;color:var(--text-dim);text-transform:uppercase;margin-bottom:4px;">Member Since</div>
+              <div style="font-weight:500;">2024</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-card" style="padding:28px;">
+          <h3 style="margin-bottom:20px;font-family:Inter,sans-serif;font-weight:600;">Quick Actions</h3>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <a href="../index.html#fleet" class="btn btn-primary">🚗 Book a Car</a>
+            <button onclick="showSection('bookings')" class="btn btn-outline">📋 My Bookings</button>
+            <button onclick="confirmAction('Are you sure you want to sign out?', () => Auth.logout())" class="btn btn-ghost">🚪 Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="../js/utils.js"></script>
+<script src="../js/mock-api.js"></script>
+<script>
+const API_BASE = '../../backend';
+let allUserBookings = [];
+let currentFilter = '';
+
+// Auth guard
+if (!Auth.isLoggedIn()) {
+  window.location.href = '../index.html';
+}
+
+const user = Auth.getUser();
+
+// Set welcome heading
+document.getElementById('welcome-heading').textContent = `Welcome, ${user.name.split(' ')[0]}! 👋`;
+document.getElementById('profile-name').textContent = user.name;
+document.getElementById('profile-email').textContent = user.email;
+document.getElementById('profile-phone').textContent = user.phone || 'Not provided';
+
+function showSection(name) {
+  ['overview', 'bookings', 'profile'].forEach(s => {
+    document.getElementById(`section-${s}`).classList.add('hidden');
+    document.getElementById(`nav-${s === 'overview' ? 'overview' : s}`)?.classList.remove('active');
+  });
+  document.getElementById(`section-${name}`).classList.remove('hidden');
+  document.getElementById(`nav-${name}`)?.classList.add('active');
+}
+
+async function loadDashboard() {
+  const data = await apiCall(`bookings.php?action=user&user_id=${user.id}`);
+  if (!data.success) return;
+
+  allUserBookings = data.data;
+  const total = allUserBookings.length;
+  const completed = allUserBookings.filter(b => b.status === 'completed').length;
+  const active = allUserBookings.filter(b => ['active','pending','confirmed'].includes(b.status)).length;
+  const spent = allUserBookings.filter(b => b.status !== 'cancelled').reduce((s, b) => s + b.total_amount, 0);
+
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-completed').textContent = completed;
+  document.getElementById('stat-active').textContent = active;
+  document.getElementById('stat-spent').textContent = total ? formatINR(spent) : '₹0';
+
+  // Recent bookings (last 5)
+  const recent = allUserBookings.slice(0, 5);
+  renderBookingTable('recent-bookings', recent, true);
+  renderBookingCards('bookings-list', allUserBookings);
+}
+
+function renderBookingTable(containerId, bookings, mini = false) {
+  const container = document.getElementById(containerId);
+  if (!bookings.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><h3>No bookings yet</h3><p>Book your first luxury ride today!</p><a href="../index.html#fleet" class="btn btn-primary">Browse Fleet</a></div>`;
+    return;
+  }
+
+  container.innerHTML = `
+    <div style="overflow-x:auto;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Vehicle</th>
+            <th>Pick-up</th>
+            <th>Return</th>
+            <th>Days</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${bookings.map(b => `
+            <tr>
+              <td style="color:var(--text-dim);font-size:0.8rem;">#${b.id}</td>
+              <td>
+                <div class="td-vehicle">
+                  <img src="${b.image_url}" class="td-vehicle-img" onerror="this.style.display='none'" />
+                  <div>
+                    <div class="td-vehicle-name">${b.brand} ${b.model}</div>
+                    <div class="td-vehicle-brand">${b.year} · ${b.category}</div>
+                  </div>
+                </div>
+              </td>
+              <td>${formatDate(b.pickup_date)}</td>
+              <td>${formatDate(b.return_date)}</td>
+              <td>${b.total_days}</td>
+              <td class="td-amount">${formatINR(b.total_amount)}</td>
+              <td><span class="badge badge-${b.status}">${capitalize(b.status)}</span></td>
+              <td>
+                ${b.status === 'pending' || b.status === 'confirmed'
+                  ? `<button class="action-btn action-btn-delete" onclick="cancelBooking(${b.id})" title="Cancel">✕</button>`
+                  : '<span style="color:var(--text-dim);font-size:0.8rem;">—</span>'
+                }
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function renderBookingCards(containerId, bookings) {
+  const container = document.getElementById(containerId);
+  const filtered = currentFilter ? bookings.filter(b => b.status === currentFilter) : bookings;
+
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><h3>No ${currentFilter || ''} bookings</h3><a href="../index.html#fleet" class="btn btn-primary">Book Now</a></div>`;
+    return;
+  }
+
+  container.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px;">${filtered.map(b => `
+    <div style="background:var(--card-bg);border:1px solid var(--border-light);border-radius:var(--radius);padding:20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+      <img src="${b.image_url}" style="width:80px;height:60px;border-radius:8px;object-fit:cover;" onerror="this.style.display='none'" />
+      <div style="flex:1;min-width:200px;">
+        <div style="font-weight:600;margin-bottom:4px;">${b.brand} ${b.model} <span style="color:var(--text-dim);font-size:0.8rem;">(${b.year})</span></div>
+        <div style="font-size:0.82rem;color:var(--text-muted);">📅 ${formatDate(b.pickup_date)} → ${formatDate(b.return_date)} · ${b.total_days} days</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="color:var(--gold);font-weight:700;font-family:'Playfair Display',serif;font-size:1.2rem;">${formatINR(b.total_amount)}</div>
+        <span class="badge badge-${b.status}" style="margin-top:4px;">${capitalize(b.status)}</span>
+      </div>
+      ${(b.status === 'pending' || b.status === 'confirmed') ? `
+        <button class="btn btn-danger btn-sm" onclick="cancelBooking(${b.id})">Cancel</button>` : ''}
+    </div>
+  `).join('')}</div>`;
+}
+
+function filterBookings(status) {
+  currentFilter = status;
+  document.querySelectorAll('#booking-filters .filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderBookingCards('bookings-list', allUserBookings);
+}
+
+async function cancelBooking(id) {
+  confirmAction('Are you sure you want to cancel this booking?', async () => {
+    const data = await apiCall(`bookings.php?action=cancel&id=${id}`, 'POST');
+    if (data.success) {
+      Toast.success('Booking cancelled successfully');
+      loadDashboard();
+    } else {
+      Toast.error(data.message);
+    }
+  });
+}
+
+function formatDate(d) { return new Date(d).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }); }
+function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+
+loadDashboard();
+</script>
+</body>
+</html>

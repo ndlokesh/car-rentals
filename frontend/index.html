@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LuxeDrive India – Premium Car Rentals</title>
+  <meta name="description" content="India's finest luxury car rental experience. Drive your dream car today with LuxeDrive – Lamborghini, Rolls-Royce, Ferrari and more. Prices in Indian Rupees." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>" />
+</head>
+</head>
+<body>
+
+<!-- ===== PREMIUM CUSTOM CURSOR ===== -->
+<div class="cursor-dot"></div>
+<div class="cursor-ring"></div>
+<style>
+  /* Hide the browser's default white cursor */
+  body, a, button, input, select {
+    cursor: none !important;
+  }
+  
+  .cursor-dot {
+    position: fixed;
+    top: 50%; left: 50%;
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none; /* So clicks pass through it */
+    z-index: 10000;
+    transform: translate(-50%, -50%);
+  }
+  
+  .cursor-ring {
+    position: fixed;
+    top: 50%; left: 50%;
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s, height 0.2s, background-color 0.2s;
+  }
+  
+  /* When hovering over buttons/links */
+  .cursor-hover .cursor-dot {
+    opacity: 0; 
+  }
+  .cursor-hover .cursor-ring {
+    width: 60px; height: 60px;
+    background-color: rgba(212, 175, 55, 0.15); /* Gold tint */
+    border-color: rgba(212, 175, 55, 0.5);
+    backdrop-filter: blur(2px);
+  }
+</style>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar" id="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-logo">
+      <span class="logo-icon">🚘</span>
+      Luxe<span>Drive</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#fleet" class="active">Fleet</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#testimonials">Testimonials</a></li>
+    </ul>
+    <div class="nav-actions" id="nav-auth">
+      <button onclick="Modal.open('auth-modal')" id="sign-in-btn" class="btn btn-ghost btn-sm">Sign In</button>
+      <button onclick="Modal.open('auth-modal')" class="btn btn-primary btn-sm">Book Now</button>
+    </div>
+    <div class="nav-hamburger" id="hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== AUTO-PLAY 3D HERO ===== -->
+<div id="scroll-sequence" style="height: 100vh; position: relative; background: #000; overflow: hidden;">
+  
+  <!-- Canvas renderer for HD Upscaling and Smoothing -->
+  <canvas id="scroll-hero-img" style="position: absolute; inset: 0; width: 100%; height: 100%; filter: brightness(0.95);"></canvas>
+  
+  <!-- HD Film Grain Overlay to naturally hide pixelation and compression artifacts from EZGif -->
+  <div style="position: absolute; inset: 0; background-image: url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.85%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22 opacity=%220.08%22/%3E%3C/svg%3E'); pointer-events: none; z-index: 1; mix-blend-mode: overlay;"></div>
+  
+  <!-- Gradients to make text crisp and blend seamlessly into the rest of the website at the end -->
+  <div style="position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.8) 100%); z-index: 1;"></div>
+  <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 150px; background: linear-gradient(to top, var(--dark) 0%, transparent 100%); z-index: 1;"></div>
+  
+  <!-- Hero Text Overlay -->
+  <div id="scroll-hero-text" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2; text-align: center; width: 100%; padding: 0 20px;">
+    <div class="hero-badge" style="margin: 0 auto 16px;">India's Premier Luxury Car Experience</div>
+    <h1 style="font-family: 'Playfair Display', serif; font-size: 5rem; font-weight: 700; color: #fff; line-height: 1.1; margin-bottom: 24px;">Luxe<span style="color:var(--gold)">Drive</span></h1>
+    <p style="font-size: 1.2rem; color: #e0e0e0; margin: 0 auto 40px; max-width: 600px; font-family: 'Inter', sans-serif;">
+      Experience the thrill of India's most exclusive fleet. Scroll down to learn more about our company.
+    </p>
+    
+    <!-- Quick Stats -->
+    <div style="display: inline-flex; gap: 40px; background: rgba(0,0,0,0.6); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.05); padding: 24px 56px; border-radius: 100px; box-shadow: 0 20px 40px rgba(0,0,0,0.5);">
+      <div style="text-align: center;">
+        <div style="font-size: 1.5rem; font-weight: 700; color: var(--gold);">50+</div>
+        <div style="font-size: 0.75rem; text-transform: uppercase; color: #aaa; letter-spacing: 0.05em; margin-top: 4px;">Luxury Cars</div>
+      </div>
+      <div style="width: 1px; background: rgba(255,255,255,0.1);"></div>
+      <div style="text-align: center;">
+        <div style="font-size: 1.5rem; font-weight: 700; color: var(--gold);">10K+</div>
+        <div style="font-size: 0.75rem; text-transform: uppercase; color: #aaa; letter-spacing: 0.05em; margin-top: 4px;">Happy Clients</div>
+      </div>
+      <div style="width: 1px; background: rgba(255,255,255,0.1);"></div>
+      <div style="text-align: center;">
+        <div style="font-size: 1.5rem; font-weight: 700; color: var(--gold);">4.9★</div>
+        <div style="font-size: 0.75rem; text-transform: uppercase; color: #aaa; letter-spacing: 0.05em; margin-top: 4px;">Avg Rating</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ambient Luxury Music (Using highly reliable dev CDN) -->
+  <audio id="hero-audio" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+  <button id="audio-btn" style="position: absolute; bottom: 40px; right: 40px; z-index: 10; background: rgba(0,0,0,0.6); border: 1px solid var(--gold); color: #fff; padding: 12px 24px; border-radius: 50px; font-weight: 600; cursor: pointer; backdrop-filter: blur(10px); transition: 0.3s; box-shadow: 0 0 20px rgba(0,0,0,0.5);">
+    🔊 Play Music
+  </button>
+</div>
+
+<!-- ===== COMBO OFFERS & DISCOUNTS ===== -->
+<section class="section" id="offers" style="background:var(--dark); padding: 80px 0; border-top: 1px solid rgba(255,255,255,0.05);">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag" style="color:var(--gold);">Exclusive Deals</div>
+      <h2 style="color:#fff;">Combo <span style="color:var(--gold);">Offers & Discounts</span></h2>
+      <div class="divider"></div>
+      <p style="color:#aaa;">Elevate your journey with our limited-time luxury packages.</p>
+    </div>
+    
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; margin-top:40px;">
+      <!-- Offer 1 -->
+      <div style="background: linear-gradient(135deg, rgba(212,175,55,0.1), transparent); border: 1px solid rgba(212,175,55,0.3); border-radius: 16px; padding: 30px; position: relative; overflow: hidden; transition: transform 0.3s; cursor: pointer;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+        <div style="position: absolute; top: 0; right: 0; background: var(--gold); color: #000; padding: 6px 16px; font-weight: 700; border-bottom-left-radius: 16px; font-size: 0.85rem;">Save 20%</div>
+        <h3 style="color:#fff; font-size: 1.4rem; margin-bottom: 12px; font-family:'Playfair Display', serif;">Weekend Getaway</h3>
+        <p style="color:#aaa; margin-bottom: 24px; font-size: 0.95rem; line-height: 1.5;">Rent any Convertible or Sports car from Friday to Monday and enjoy a solid 20% off your total booking.</p>
+        <button class="btn btn-outline btn-sm" style="color:var(--gold); border-color:var(--gold); width: 100%;">Apply Code: WEEKEND20</button>
+      </div>
+
+      <!-- Offer 2 -->
+      <div style="background: linear-gradient(135deg, rgba(255,255,255,0.05), transparent); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 30px; position: relative; overflow: hidden; transition: transform 0.3s; cursor: pointer;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+        <div style="position: absolute; top: 0; right: 0; background: #fff; color: #000; padding: 6px 16px; font-weight: 700; border-bottom-left-radius: 16px; font-size: 0.85rem;">Free Upgrade</div>
+        <h3 style="color:#fff; font-size: 1.4rem; margin-bottom: 12px; font-family:'Playfair Display', serif;">The Executive Package</h3>
+        <p style="color:#aaa; margin-bottom: 24px; font-size: 0.95rem; line-height: 1.5;">Book any Premium Sedan (Audi A8 L or Porsche Panamera) for 3+ days and get upgraded to the Bentley.</p>
+        <button class="btn btn-primary btn-sm" style="width: 100%;">Claim Upgrade</button>
+      </div>
+
+      <!-- Offer 3 -->
+      <div style="background: linear-gradient(135deg, rgba(0,200,100,0.08), transparent); border: 1px solid rgba(0,200,100,0.3); border-radius: 16px; padding: 30px; position: relative; overflow: hidden; transition: transform 0.3s; cursor: pointer;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+        <div style="position: absolute; top: 0; right: 0; background: #00c864; color: #fff; padding: 6px 16px; font-weight: 700; border-bottom-left-radius: 16px; font-size: 0.85rem;">Eco-Luxury</div>
+        <h3 style="color:#fff; font-size: 1.4rem; margin-bottom: 12px; font-family:'Playfair Display', serif;">Zero-Emission Offer</h3>
+        <p style="color:#aaa; margin-bottom: 24px; font-size: 0.95rem; line-height: 1.5;">Rent the Porsche Taycan and receive complimentary premium charging nationwide for your entire trip.</p>
+        <button class="btn btn-outline btn-sm" style="color:#00c864; border-color:#00c864; width: 100%;">View Details</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Hidden Inputs to keep JavaScript Fleet Logic functioning properly since removing search bar -->
+<input type="hidden" id="search-input" value="" />
+<input type="hidden" id="filter-category" value="" />
+<input type="hidden" id="filter-status" value="" />
+
+<!-- ===== FLEET ===== -->
+<section class="section" id="fleet">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Our Premium Fleet</div>
+      <h2>Choose Your <span class="text-gold">Dream</span> Ride</h2>
+      <div class="divider"></div>
+      <p>Handpicked luxury vehicles. Every car inspected, every journey guaranteed.</p>
+    </div>
+
+    <div class="fleet-filters">
+      <button class="filter-btn active" data-filter="">All</button>
+      <button class="filter-btn" data-filter="Sports">Sports</button>
+      <button class="filter-btn" data-filter="SUV">SUV</button>
+      <button class="filter-btn" data-filter="Sedan">Sedan</button>
+      <button class="filter-btn" data-filter="Convertible">Convertible</button>
+      <button class="filter-btn" data-filter="Electric">Electric</button>
+    </div>
+
+    <div id="vehicles-container">
+      <div class="loading-spinner"><div class="spinner"></div><span>Loading fleet...</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HOW IT WORKS ===== -->
+<section class="section how-section" id="how-it-works">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Simple Process</div>
+      <h2>Book in <span class="text-gold">4 Easy</span> Steps</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-icon">🚗</div>
+        <h3>Browse Fleet</h3>
+        <p>Explore our curated collection of luxury vehicles with detailed specs and pricing.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-icon">📅</div>
+        <h3>Pick Your Dates</h3>
+        <p>Select pickup and return dates. Instant availability check with transparent pricing.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-icon">✅</div>
+        <h3>Confirm Booking</h3>
+        <p>Complete your booking with all amounts displayed in Indian Rupees. No hidden fees.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <div class="step-icon">🔑</div>
+        <h3>Drive & Enjoy</h3>
+        <p>Pick up your dream car and enjoy the premium experience on India's roads.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TESTIMONIALS ===== -->
+<section class="section" id="testimonials">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Customer Stories</div>
+      <h2>What Our <span class="text-gold">Clients</span> Say</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"Rented the Porsche 911 for my anniversary. The car was delivered spotless, smelled incredible, and the process was seamless. Will book again!"</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">R</div>
+          <div>
+            <div class="author-name">Rahul Mehta</div>
+            <div class="author-title">Entrepreneur, Mumbai</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"The Tesla Model S Plaid was absolutely mind-blowing on the Pune-Mumbai expressway. Premium service at every step. Truly world-class!"</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">P</div>
+          <div>
+            <div class="author-name">Priya Sharma</div>
+            <div class="author-title">Travel Blogger, Delhi</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"Booked the Rolls-Royce Ghost for our corporate event. The vehicle and the service were beyond expectations. LuxeDrive truly delivers luxury."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">A</div>
+          <div>
+            <div class="author-name">Arjun Kapoor</div>
+            <div class="author-title">CEO, Bengaluru</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA SECTION ===== -->
+<section class="section" style="background:var(--dark-2); border-top:1px solid var(--border-light);">
+  <div class="container text-center">
+    <div class="section-tag">Ready to Drive?</div>
+    <h2>Your Dream Car <span class="text-gold">Awaits</span></h2>
+    <div class="divider"></div>
+    <p style="max-width:500px;margin:0 auto 32px;">Join thousands of satisfied customers who trust LuxeDrive for premium car rental experiences across India.</p>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+      <button onclick="Modal.open('auth-modal')" class="btn btn-primary btn-lg">🚗 Book Now</button>
+      <a href="#fleet" class="btn btn-outline btn-lg">View Fleet</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo" style="margin-bottom:12px;">🚘 Luxe<span style="color:var(--gold)">Drive</span></div>
+        <p>India's premier luxury car rental experience. Drive the extraordinary, live the moment.</p>
+        <div class="footer-social">
+          <a href="#" class="social-link">📘</a>
+          <a href="#" class="social-link">📸</a>
+          <a href="#" class="social-link">🐦</a>
+          <a href="#" class="social-link">▶️</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul class="footer-links">
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul class="footer-links">
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Safety</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <div class="footer-contact-item"><span class="icon">📧</span> info@luxedrive.in</div>
+        <div class="footer-contact-item"><span class="icon">📞</span> +91 98765 43210</div>
+        <div class="footer-contact-item"><span class="icon">📍</span> Mumbai, Maharashtra</div>
+        <div class="footer-contact-item"><span class="icon">🕐</span> Mon–Sun 24/7</div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 LuxeDrive India. All rights reserved.</p>
+      <p>Made with ❤️ in India 🇮🇳</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== AUTH MODAL ===== -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="Modal.close('auth-modal')">✕</button>
+    <div class="modal-logo">
+      <div class="modal-brand">🚘 LuxeDrive</div>
+    </div>
+
+    <!-- Tabs -->
+    <div style="display:flex;gap:0;margin-bottom:28px;background:var(--dark-4);border-radius:var(--radius-sm);padding:4px;">
+      <button class="auth-tab active" id="tab-login" onclick="switchTab('login')" style="flex:1;padding:10px;border:none;background:var(--gold);color:#000;border-radius:6px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;font-size:0.88rem;transition:all 0.3s;">Sign In</button>
+      <button class="auth-tab" id="tab-register" onclick="switchTab('register')" style="flex:1;padding:10px;border:none;background:transparent;color:var(--text-muted);border-radius:6px;font-weight:500;cursor:pointer;font-family:Inter,sans-serif;font-size:0.88rem;transition:all 0.3s;">Create Account</button>
+    </div>
+
+    <!-- Login Form -->
+    <form id="form-login" class="auth-form">
+      <div id="login-error" class="alert alert-error hidden"></div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="you@example.com" required />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="••••••••" required />
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" style="margin-top:8px;">Sign In →</button>
+      <div style="text-align:center;margin-top:16px;font-size:0.8rem;color:var(--text-dim);">
+        Demo Admin: admin@luxedrive.in / admin123
+      </div>
+    </form>
+
+    <!-- Register Form -->
+    <form id="form-register" class="auth-form hidden">
+      <div id="register-error" class="alert alert-error hidden"></div>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="full_name" placeholder="Rahul Mehta" required />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" name="phone" placeholder="+91 98765 43210" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Min 6 characters" required />
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password" name="confirm_password" placeholder="••••••••" required />
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Create Account →</button>
+    </form>
+  </div>
+</div>
+
+<script>window.API_BASE = '../backend';</script>
+<script src="js/utils.js"></script>
+<script src="js/mock-api.js"></script>
+<script>
+// ===== Tab Switch Style Update =====
+const origSwitchTab = window.switchTab;
+window.switchTab = function(tab) {
+  origSwitchTab(tab);
+  document.querySelectorAll('.auth-tab').forEach(t => {
+    t.style.background = 'transparent';
+    t.style.color = 'var(--text-muted)';
+  });
+  const active = document.getElementById(`tab-${tab}`);
+  if (active) { active.style.background = 'var(--gold)'; active.style.color = '#000'; }
+};
+
+// ===== Load Vehicles =====
+let allVehicles = [];
+
+async function loadVehicles() {
+  const container = document.getElementById('vehicles-container');
+  showLoader(container);
+
+  const category = document.getElementById('filter-category').value;
+  const status = document.getElementById('filter-status').value;
+  const search = document.getElementById('search-input').value.trim();
+
+  let endpoint = `vehicles.php?action=list`;
+  if (category) endpoint += `&category=${category}`;
+  if (status) endpoint += `&status=${status}`;
+
+  const data = await apiCall(endpoint);
+
+  if (!data.success) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><h3>Failed to load vehicles</h3><p>${data.message}</p></div>`;
+    return;
+  }
+
+  allVehicles = data.data;
+  let filtered = allVehicles;
+
+  if (search) {
+    const q = search.toLowerCase();
+    filtered = allVehicles.filter(v =>
+      v.brand.toLowerCase().includes(q) || v.model.toLowerCase().includes(q) || v.category.toLowerCase().includes(q)
+    );
+  }
+
+  // Category filter button update
+  const catFilter = document.getElementById('filter-category').value;
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === catFilter);
+  });
+
+  renderVehicles(filtered);
+}
+
+function renderVehicles(vehicles) {
+  const container = document.getElementById('vehicles-container');
+  if (!vehicles.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🚗</div><h3>No vehicles found</h3><p>Try adjusting your filters.</p></div>`;
+    return;
+  }
+
+  container.innerHTML = `<div class="vehicles-grid">${vehicles.map(v => vehicleCard(v)).join('')}</div>`;
+}
+
+function vehicleCard(v) {
+  const isAvail = v.status === 'available';
+  return `
+  <div class="vehicle-card" onclick="goToDetail(${v.id})">
+    <div class="vehicle-img-wrap">
+      <img src="${v.image_url || 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600'}"
+           alt="${v.brand} ${v.model}" class="vehicle-img"
+           onerror="this.src='https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600'" />
+      <div class="vehicle-img-overlay"></div>
+      <div class="vehicle-status-badge">
+        <span class="badge ${isAvail ? 'badge-available' : 'badge-unavailable'}">
+          ${isAvail ? '● Available' : '○ Unavailable'}
+        </span>
+      </div>
+      <div class="vehicle-category">${v.category}</div>
+    </div>
+    <div class="vehicle-body">
+      <div class="vehicle-brand">${v.brand}</div>
+      <div class="vehicle-name">${v.model}</div>
+      
+      <!-- Detailed Feature UI -->
+      <p style="font-size:0.85rem; color:#aaa; margin-top:8px; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
+        ${v.description}
+      </p>
+      <div style="margin-top: 12px; margin-bottom: 12px; display:flex; gap: 6px; flex-wrap:wrap;">
+         ${v.features.slice(0,3).map(f => `<span style="font-size:0.7rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:4px 8px; border-radius:50px; color:#ddd;">✓ ${f}</span>`).join('')}
+      </div>
+
+      <div class="vehicle-specs" style="margin-top:0;">
+        <div class="spec-item"><span class="spec-icon">👥</span>${v.seats} Seats</div>
+        <div class="spec-item"><span class="spec-icon">⚙️</span>${v.transmission}</div>
+        <div class="spec-item"><span class="spec-icon">⛽</span>${v.fuel_type}</div>
+      </div>
+      <div class="vehicle-footer">
+        <div class="vehicle-price">
+          <div class="amount">${formatINR(v.price_per_day)}</div>
+          <div class="per">per day</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="vehicle-rating"><span class="star">★</span> ${v.rating}</div>
+          <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();goToDetail(${v.id})">
+            View Details
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function goToDetail(id) {
+  sessionStorage.setItem('luxedrive_vehicle_id', id);
+  window.location.href = 'pages/detail.html?id=' + id;
+}
+
+// Filter buttons
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('filter-category').value = btn.dataset.filter;
+    loadVehicles();
+  });
+});
+
+// Search input
+let searchDebounce;
+document.getElementById('search-input').addEventListener('input', () => {
+  clearTimeout(searchDebounce);
+  searchDebounce = setTimeout(loadVehicles, 400);
+});
+
+// Initial load
+loadVehicles();
+
+// ===== AUTO-PLAY 3D VIDEO LOGIC =====
+const frameCount = 120;
+const sequenceImages = [];
+const currentFramePath = index => `images/car rental pics/ezgif-frame-${index.toString().padStart(3, '0')}.jpg`;
+
+const scrollImg = document.getElementById('scroll-hero-img');
+
+// 1. Preload images invisibly
+for (let i = 1; i <= frameCount; i++) {
+  const img = new Image();
+  img.src = currentFramePath(i);
+  sequenceImages.push(img);
+}
+
+const scrollImgCanvas = document.getElementById('scroll-hero-img');
+const ctx = scrollImgCanvas.getContext('2d', { alpha: false }); // Better performance
+const dpr = window.devicePixelRatio || 1;
+
+// Function to draw image in HD COVER mode
+function drawHDFrame(img) {
+  if (!img || !img.complete) return;
+  
+  // Set real pixel bounds for HD rendering mapping
+  const rect = scrollImgCanvas.getBoundingClientRect();
+  if(scrollImgCanvas.width !== rect.width * dpr) {
+    scrollImgCanvas.width = rect.width * dpr;
+    scrollImgCanvas.height = rect.height * dpr;
+  }
+  
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  
+  // Hardware accelerated HD image smoothing
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  
+  // Contrast boost to make it pop like HD
+  ctx.filter = 'contrast(1.1) saturate(1.15)'; 
+
+  // object-fit: cover math
+  const cw = rect.width;
+  const ch = rect.height;
+  const iw = img.width || 800;
+  const ih = img.height || 600;
+  const scale = Math.max(cw / iw, ch / ih);
+  const w = iw * scale;
+  const h = ih * scale;
+  const x = (cw - w) / 2;
+  const y = (ch - h) / 2;
+  
+  // Fill black background just in case
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, cw, ch);
+  ctx.drawImage(img, x, y, w, h);
+  ctx.restore();
+}
+
+// Ensure the first load renders properly if user resizes
+window.addEventListener('resize', () => {
+    drawHDFrame(sequenceImages[activeFrame - 1]);
+});
+
+// 2. Play loop automatically (like a video) in Slow Motion
+let activeFrame = 1;
+setInterval(() => {
+  activeFrame++;
+  if(activeFrame > frameCount) { activeFrame = 1; }
+  drawHDFrame(sequenceImages[activeFrame - 1]);
+}, 80); // Increased from 45 to 80 for a cinematic slow-motion pan
+
+// 3. Audio Logic
+const bgAudio = document.getElementById('hero-audio');
+const audioBtn = document.getElementById('audio-btn');
+
+audioBtn.addEventListener('click', () => {
+  if (bgAudio.paused) {
+    bgAudio.volume = 0.5;
+    // Catch errors in case browser still blocks it
+    bgAudio.play().then(() => {
+      audioBtn.innerHTML = '🔇 Mute';
+      audioBtn.style.color = 'var(--gold)';
+    }).catch(err => {
+      console.error("Audio block:", err);
+      audioBtn.innerHTML = '❌ Audio Blocked';
+    });
+  } else {
+    bgAudio.pause();
+    audioBtn.innerHTML = '🔊 Play Music';
+    audioBtn.style.color = '#fff';
+  }
+});
+
+// ===== 4. PREMIUM CUSTOM CURSOR LOGIC =====
+const cursorDot = document.querySelector('.cursor-dot');
+const cursorRing = document.querySelector('.cursor-ring');
+let mouseX = window.innerWidth / 2;
+let mouseY = window.innerHeight / 2;
+let ringX = window.innerWidth / 2;
+let ringY = window.innerHeight / 2;
+
+// Track the actual mouse
+window.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  
+  // The dot sticks perfectly to the mouse
+  cursorDot.style.left = `${mouseX}px`;
+  cursorDot.style.top = `${mouseY}px`;
+});
+
+// Smoothly animate the ring so it "drags" behind the dot
+function animateCursor() {
+  ringX += (mouseX - ringX) * 0.15; // 0.15 is the delay math
+  ringY += (mouseY - ringY) * 0.15;
+  
+  cursorRing.style.left = `${ringX}px`;
+  cursorRing.style.top = `${ringY}px`;
+  
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+// Attach hover effects to EVERY link and button on the website
+document.querySelectorAll('a, button, select, input, .vehicle-card').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+});
+
+</script>
+</body>
+</html>

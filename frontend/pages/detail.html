@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book a Car – LuxeDrive India</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .book-page {
+      min-height: 100vh;
+      background: var(--dark);
+      padding-top: 90px;
+      display: flex;
+      align-items: center;
+    }
+    .book-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 40px 24px;
+    }
+    .book-card {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+    }
+    .book-left { position: relative; }
+    .book-car-img {
+      width: 100%; height: 100%; min-height: 420px;
+      object-fit: cover; display: block;
+    }
+    .book-img-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.05) 55%);
+    }
+    .book-car-info {
+      position: absolute; bottom: 0; left: 0; right: 0; padding: 28px;
+    }
+    .book-car-brand {
+      font-size: 0.7rem; color: var(--gold);
+      text-transform: uppercase; letter-spacing: 0.12em;
+      font-weight: 600; margin-bottom: 4px;
+    }
+    .book-car-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem; font-weight: 700; color: #fff; margin-bottom: 8px;
+    }
+    .book-car-price { font-size: 1.15rem; color: var(--gold); font-weight: 700; }
+    .book-car-price span { font-size: 0.8rem; color: rgba(255,255,255,0.45); font-weight: 400; }
+    .book-status-badge { position: absolute; top: 16px; left: 16px; }
+    .book-right {
+      padding: 40px 36px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .book-right h2 { font-size: 1.6rem; margin-bottom: 6px; }
+    .book-subtitle { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 32px; }
+    .date-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    .field-label {
+      display: block; font-size: 0.72rem; color: var(--text-dim);
+      text-transform: uppercase; letter-spacing: 0.06em;
+      margin-bottom: 7px; font-weight: 600;
+    }
+    .field-input {
+      width: 100%; background: var(--dark-2);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm); padding: 12px 14px;
+      color: var(--text); font-family: 'Inter', sans-serif;
+      font-size: 0.9rem; outline: none; transition: var(--transition);
+    }
+    .field-input:focus {
+      border-color: var(--gold); background: var(--dark-3);
+      box-shadow: 0 0 0 3px rgba(212,160,23,0.1);
+    }
+    .notes-wrap { margin-bottom: 18px; }
+    .price-breakdown {
+      background: var(--dark-2); border-radius: var(--radius-sm);
+      padding: 14px 16px; margin-bottom: 20px; display: none;
+    }
+    .price-row {
+      display: flex; justify-content: space-between;
+      font-size: 0.85rem; margin-bottom: 8px; color: var(--text-muted);
+    }
+    .price-row span:last-child { color: var(--text); font-weight: 500; }
+    .price-total {
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 1px solid var(--border-light); padding-top: 12px; margin-top: 4px;
+    }
+    .price-total-label { font-weight: 600; font-size: 0.95rem; }
+    .price-total-amount {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.7rem; color: var(--gold); font-weight: 700;
+    }
+    .secure-note { text-align: center; font-size: 0.74rem; color: var(--text-dim); margin-top: 12px; }
+    @media (max-width: 680px) {
+      .book-card { grid-template-columns: 1fr; }
+      .book-car-img { min-height: 240px; }
+      .book-right { padding: 24px 20px; }
+      .date-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar scrolled" id="navbar">
+  <div class="container">
+    <a href="../index.html" class="nav-logo">🚘 Luxe<span>Drive</span></a>
+    <ul class="nav-links">
+      <li><a href="../index.html#fleet">Fleet</a></li>
+      <li><a href="../index.html#how-it-works">How It Works</a></li>
+    </ul>
+    <div class="nav-actions" id="nav-auth"></div>
+  </div>
+</nav>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="Modal.close('auth-modal')">✕</button>
+    <div class="modal-logo"><div class="modal-brand">🚘 LuxeDrive</div></div>
+    <div style="display:flex;margin-bottom:24px;background:var(--dark-4);border-radius:var(--radius-sm);padding:4px;">
+      <button id="tab-login" onclick="switchTab('login')"
+        style="flex:1;padding:10px;border:none;background:var(--gold);color:#000;border-radius:6px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;font-size:0.88rem;">
+        Sign In
+      </button>
+      <button id="tab-register" onclick="switchTab('register')"
+        style="flex:1;padding:10px;border:none;background:transparent;color:var(--text-muted);border-radius:6px;font-weight:500;cursor:pointer;font-family:Inter,sans-serif;font-size:0.88rem;">
+        Create Account
+      </button>
+    </div>
+    <form id="form-login" class="auth-form">
+      <div id="login-error" class="alert alert-error hidden"></div>
+      <div class="form-group"><label>Email</label><input type="email" name="email" placeholder="you@example.com" required /></div>
+      <div class="form-group"><label>Password</label><input type="password" name="password" placeholder="••••••••" required /></div>
+      <button type="submit" class="btn btn-primary btn-full">Sign In →</button>
+      <div style="text-align:center;margin-top:12px;font-size:0.78rem;color:var(--text-dim);">Demo: admin@luxedrive.in / admin123</div>
+    </form>
+    <form id="form-register" class="auth-form hidden">
+      <div id="register-error" class="alert alert-error hidden"></div>
+      <div class="form-group"><label>Full Name</label><input type="text" name="full_name" placeholder="Rahul Mehta" required /></div>
+      <div class="form-row">
+        <div class="form-group"><label>Email</label><input type="email" name="email" required /></div>
+        <div class="form-group"><label>Phone</label><input type="tel" name="phone" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Password</label><input type="password" name="password" required /></div>
+        <div class="form-group"><label>Confirm</label><input type="password" name="confirm_password" required /></div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Create Account →</button>
+    </form>
+  </div>
+</div>
+
+<!-- MAIN BOOKING PAGE -->
+<div class="book-page">
+  <div class="book-wrapper">
+
+    <a href="../index.html#fleet"
+       style="display:inline-flex;align-items:center;gap:6px;color:var(--text-muted);font-size:0.85rem;margin-bottom:28px;">
+      ← Back to Fleet
+    </a>
+
+    <!-- Loading -->
+    <div id="page-loading" class="loading-spinner">
+      <div class="spinner"></div><span>Loading...</span>
+    </div>
+
+    <!-- Booking Card -->
+    <div class="book-card" id="book-card" style="display:none;">
+
+      <!-- Car Image (Left) -->
+      <div class="book-left" id="car-360-container" style="cursor: grab;">
+        <!-- Standard Image Fallback -->
+        <img id="car-img" src="" alt="" class="book-car-img"
+             onerror="this.src='https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800'" />
+        
+        <!-- 360 Viewer Overlays -->
+        <div class="book-img-overlay"></div>
+        <div id="drag-hint" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); 
+             background:rgba(0,0,0,0.6); color:#fff; padding:10px 20px; border-radius:30px; 
+             font-size:0.9rem; font-weight:600; pointer-events:none; border:1px solid rgba(255,255,255,0.2); 
+             backdrop-filter:blur(4px); display:none; z-index:10;">
+             🔁 Drag to Rotate
+        </div>
+
+        <div class="book-status-badge" id="car-status-badge"></div>
+        <div class="book-car-info">
+          <div class="book-car-brand" id="car-brand-year"></div>
+          <div class="book-car-name"  id="car-name"></div>
+          <div class="book-car-price" id="car-price"></div>
+        </div>
+      </div>
+
+      <!-- Booking Form (Right) -->
+      <div class="book-right">
+        <h2>Book This Car</h2>
+        <p class="book-subtitle" id="book-subtitle">Pick your dates — we'll handle the rest.</p>
+
+        <form id="booking-form">
+
+          <!-- Dates -->
+          <div class="date-row">
+            <div>
+              <label class="field-label">📅 Pick-up Date</label>
+              <input type="date" id="pickup-date" class="field-input" required />
+            </div>
+            <div>
+              <label class="field-label">📅 Return Date</label>
+              <input type="date" id="return-date" class="field-input" required />
+            </div>
+          </div>
+
+          <!-- Notes -->
+          <div class="notes-wrap">
+            <label class="field-label">✏️ Special Requests (Optional)</label>
+            <textarea id="notes" class="field-input" rows="3"
+                      placeholder="E.g. airport pickup, child seat..."></textarea>
+          </div>
+
+          <!-- Live Price Breakdown -->
+          <div class="price-breakdown" id="price-breakdown">
+            <div class="price-row">
+              <span>Duration</span><span id="pb-days">—</span>
+            </div>
+            <div class="price-row">
+              <span>Rate per Day</span><span id="pb-rate">—</span>
+            </div>
+            <div class="price-total">
+              <span class="price-total-label">Total Amount</span>
+              <span class="price-total-amount" id="pb-total">—</span>
+            </div>
+          </div>
+
+          <!-- Alerts -->
+          <div id="form-error"   class="alert alert-error   hidden"></div>
+          <div id="form-success" class="alert alert-success hidden"></div>
+
+          <!-- Submit -->
+          <button type="submit" class="btn btn-primary btn-full btn-lg" id="submit-btn">
+            🔑 Confirm Booking
+          </button>
+
+          <div class="secure-note">🔒 Secure &nbsp;·&nbsp; Free cancellation &nbsp;·&nbsp; 24/7 Support</div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    <div id="page-error" class="empty-state hidden">
+      <div class="empty-icon">⚠️</div>
+      <h3>Vehicle not found</h3>
+      <a href="../index.html" class="btn btn-primary" style="margin-top:16px;">Back to Fleet</a>
+    </div>
+
+  </div>
+</div>
+
+<script>window.API_BASE = '../../backend';</script>
+<script src="../js/utils.js"></script>
+<script src="../js/mock-api.js"></script>
+<script>
+let currentVehicle = null;
+
+/* ── 360 Viewer Settings ── */
+// Change these settings depending on your image sequence!
+const VIEWER = {
+  active: true,              // Changed this to TRUE for you!
+  totalFrames: 36,           // The total number of images you have (e.g. 36, 72)
+  imagePrefix: '../images/360/car-', // The folder and partial name of your images 
+  imageExt: '.jpg',          // .jpg, .png, or .webp
+  currentFrame: 1,
+  images: [],                // Array to hold preloaded images
+  isDragging: false,
+  startX: 0
+};
+
+/* ── Auth tab toggle ── */
+const _origSwitch = window.switchTab;
+window.switchTab = function(tab) {
+  _origSwitch(tab);
+  ['login','register'].forEach(t => {
+    const el = document.getElementById('tab-' + t);
+    if (el) { el.style.background = 'transparent'; el.style.color = 'var(--text-muted)'; }
+  });
+  const active = document.getElementById('tab-' + tab);
+  if (active) { active.style.background = 'var(--gold)'; active.style.color = '#000'; }
+};
+
+window.onLoginSuccess = () => Toast.success('Signed in! You can now complete your booking.');
+
+/* ── Load vehicle from URL param or sessionStorage fallback ── */
+const vehicleId = new URLSearchParams(window.location.search).get('id')
+  || sessionStorage.getItem('luxedrive_vehicle_id');
+
+async function init() {
+  if (!vehicleId) { showErr(); return; }
+  const res = await apiCall('vehicles.php?action=detail&id=' + vehicleId);
+  document.getElementById('page-loading').style.display = 'none';
+  if (!res.success) { showErr(); return; }
+  currentVehicle = res.data;
+  buildCard(currentVehicle);
+}
+
+function buildCard(v) {
+  const avail = v.status === 'available';
+
+  document.title = `Book ${v.brand} ${v.model} – LuxeDrive India`;
+
+  document.getElementById('car-img').src        = v.image_url || 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800';
+  document.getElementById('car-img').alt        = `${v.brand} ${v.model}`;
+  document.getElementById('car-brand-year').textContent = `${v.brand} · ${v.year}`;
+  document.getElementById('car-name').textContent       = v.model;
+  document.getElementById('car-price').innerHTML        = `${formatINR(v.price_per_day)} <span>/ day</span>`;
+  document.getElementById('car-status-badge').innerHTML =
+    `<span class="badge ${avail ? 'badge-available' : 'badge-unavailable'}">${avail ? '● Available' : '○ Unavailable'}</span>`;
+
+  if (!avail) {
+    document.getElementById('book-subtitle').textContent = 'This vehicle is currently unavailable.';
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Currently Unavailable';
+    btn.style.cssText = 'background:var(--dark-4);color:var(--text-dim);box-shadow:none;cursor:not-allowed;';
+  }
+
+  /* Init 360 Viewer if enabled */
+  if (VIEWER.active) {
+    init360Viewer();
+  }
+
+  /* set min date to today */
+  const today = getTodayStr();
+  document.getElementById('pickup-date').min = today;
+  document.getElementById('return-date').min = today;
+
+  /* live price on date change */
+  ['pickup-date','return-date'].forEach(id =>
+    document.getElementById(id).addEventListener('change', calcPrice)
+  );
+
+  document.getElementById('book-card').style.display = 'grid';
+}
+
+function calcPrice() {
+  const p = document.getElementById('pickup-date').value;
+  const r = document.getElementById('return-date').value;
+  const box = document.getElementById('price-breakdown');
+
+  if (p && r && r > p && currentVehicle) {
+    const days  = dateDiff(p, r);
+    const total = days * currentVehicle.price_per_day;
+    document.getElementById('pb-days').textContent = `${days} day${days > 1 ? 's' : ''}`;
+    document.getElementById('pb-rate').textContent = formatINR(currentVehicle.price_per_day);
+    document.getElementById('pb-total').textContent = formatINR(total);
+    box.style.display = 'block';
+  } else {
+    box.style.display = 'none';
+  }
+}
+
+function showErr() {
+  document.getElementById('page-loading').style.display = 'none';
+  document.getElementById('page-error').classList.remove('hidden');
+}
+
+/* ── 360 Viewer Logic ── */
+function init360Viewer() {
+  const container = document.getElementById('car-360-container');
+  const imgElement = document.getElementById('car-img');
+  const dragHint = document.getElementById('drag-hint');
+  
+  dragHint.style.display = 'block'; // Show "Drag to Rotate" badge
+
+  // 1. Preload all images for smooth rotation
+  for (let i = 1; i <= VIEWER.totalFrames; i++) {
+    const img = new Image();
+    img.src = `${VIEWER.imagePrefix}${i}${VIEWER.imageExt}`;
+    VIEWER.images.push(img);
+  }
+
+  // 2. Set initial image
+  imgElement.src = VIEWER.images[0].src;
+
+  // 3. Update frame based on movement distance
+  function updateFrame(movementX) {
+    // If you move mouse 15 pixels, we change a frame. Adjust 15 for sensitivity.
+    const sensitivity = 15; 
+    let frameShift = Math.floor(movementX / sensitivity);
+    
+    if (frameShift !== 0) {
+      VIEWER.currentFrame += frameShift;
+      
+      // Wrap around logic (looping)
+      if (VIEWER.currentFrame > VIEWER.totalFrames) VIEWER.currentFrame = 1;
+      if (VIEWER.currentFrame < 1) VIEWER.currentFrame = VIEWER.totalFrames;
+      
+      // Update image
+      imgElement.src = VIEWER.images[VIEWER.currentFrame - 1].src;
+      // Reset startX to current position so it keeps tracking
+      VIEWER.startX += frameShift * sensitivity; 
+    }
+  }
+
+  // 4. Mouse / Touch Events
+  container.addEventListener('mousedown', (e) => {
+    VIEWER.isDragging = true;
+    VIEWER.startX = e.clientX;
+    container.style.cursor = 'grabbing';
+    dragHint.style.opacity = '0'; // Hide hint when interacting
+  });
+
+  document.addEventListener('mouseup', () => {
+    VIEWER.isDragging = false;
+    container.style.cursor = 'grab';
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (!VIEWER.isDragging) return;
+    updateFrame(e.clientX - VIEWER.startX);
+  });
+
+  // Mobile Touch Support
+  container.addEventListener('touchstart', (e) => {
+    VIEWER.isDragging = true;
+    VIEWER.startX = e.touches[0].clientX;
+    dragHint.style.opacity = '0';
+  }, { passive: true });
+
+  document.addEventListener('touchend', () => { VIEWER.isDragging = false; });
+  
+  document.addEventListener('touchmove', (e) => {
+    if (!VIEWER.isDragging) return;
+    updateFrame(e.touches[0].clientX - VIEWER.startX);
+  }, { passive: true });
+}
+
+/* ── Form submit ── */
+document.getElementById('booking-form').addEventListener('submit', async e => {
+  e.preventDefault();
+
+  if (!Auth.isLoggedIn()) {
+    Toast.info('Please sign in to book this vehicle');
+    Modal.open('auth-modal');
+    return;
+  }
+
+  const pickup = document.getElementById('pickup-date').value;
+  const ret    = document.getElementById('return-date').value;
+  const notes  = document.getElementById('notes').value;
+  const errEl  = document.getElementById('form-error');
+  const sucEl  = document.getElementById('form-success');
+
+  errEl.classList.add('hidden');
+  sucEl.classList.add('hidden');
+
+  if (!pickup || !ret) {
+    errEl.textContent = 'Please select both pick-up and return dates.';
+    errEl.classList.remove('hidden'); return;
+  }
+  if (ret <= pickup) {
+    errEl.textContent = 'Return date must be after the pick-up date.';
+    errEl.classList.remove('hidden'); return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = '⏳ Processing...';
+
+  const data = await apiCall('bookings.php?action=create', 'POST', {
+    user_id:     Auth.getUser().id,
+    vehicle_id:  currentVehicle.id,
+    pickup_date: pickup,
+    return_date: ret,
+    notes
+  });
+
+  btn.disabled = false; btn.textContent = '🔑 Confirm Booking';
+
+  if (data.success) {
+    const days  = dateDiff(pickup, ret);
+    const total = formatINR(data.total_amount);
+    sucEl.innerHTML =
+      `🎉 <strong>Booking Confirmed!</strong>&nbsp; ID: <strong>#${data.booking_id}</strong>`+
+      `&nbsp;·&nbsp; ${days} day${days>1?'s':''}&nbsp;·&nbsp; Total: <strong>${total}</strong>`;
+    sucEl.classList.remove('hidden');
+    Toast.success('Booking confirmed! Total: ' + total);
+    btn.textContent = '✅ Booked!';
+    setTimeout(() => window.location.href = 'dashboard.html', 2800);
+  } else {
+    errEl.textContent = data.message;
+    errEl.classList.remove('hidden');
+  }
+});
+
+/* ── Close auth modal on backdrop click ── */
+document.getElementById('auth-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('auth-modal')) Modal.close('auth-modal');
+});
+
+init();
+</script>
+</body>
+</html>

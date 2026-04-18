@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel – LuxeDrive India</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<div class="dashboard-layout">
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">🚘 Luxe<span>Drive</span> <span style="font-size:0.6rem;color:var(--gold);border:1px solid var(--gold);padding:2px 6px;border-radius:4px;margin-left:4px;">ADMIN</span></div>
+    <ul class="sidebar-nav">
+      <div class="sidebar-section">Dashboard</div>
+      <li><a href="#" class="active" id="nav-dashboard" onclick="showSection('dashboard')"><span class="icon">📊</span> Overview</a></li>
+      <div class="sidebar-section">Manage</div>
+      <li><a href="#" id="nav-vehicles" onclick="showSection('vehicles')"><span class="icon">🚗</span> Vehicles</a></li>
+      <li><a href="#" id="nav-bookings" onclick="showSection('bookings')"><span class="icon">📋</span> Bookings</a></li>
+      <li><a href="#" id="nav-users" onclick="showSection('users')"><span class="icon">👥</span> Users</a></li>
+      <div class="sidebar-section">Settings</div>
+      <li><a href="../index.html"><span class="icon">🌐</span> View Site</a></li>
+      <li><a href="#" onclick="confirmAction('Sign out?', () => Auth.logout())"><span class="icon">🚪</span> Sign Out</a></li>
+    </ul>
+  </aside>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content">
+
+    <!-- ===== DASHBOARD OVERVIEW ===== -->
+    <div id="section-dashboard">
+      <div class="page-header">
+        <div><h1>Admin Dashboard</h1><p class="page-subtitle">LuxeDrive India management panel</p></div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="showSection('vehicles');openAddVehicleModal()" class="btn btn-primary">+ Add Vehicle</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-header"><div class="stat-card-icon">🚗</div><span class="stat-card-trend">Fleet</span></div>
+          <h3 id="admin-stat-vehicles">—</h3><p>Total Vehicles</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header"><div class="stat-card-icon">📋</div><span class="stat-card-trend">All</span></div>
+          <h3 id="admin-stat-bookings">—</h3><p>Total Bookings</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header"><div class="stat-card-icon">👥</div><span class="stat-card-trend">Active</span></div>
+          <h3 id="admin-stat-pending">—</h3><p>Pending Bookings</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header"><div class="stat-card-icon">💰</div><span class="stat-card-trend">Revenue</span></div>
+          <h3 id="admin-stat-revenue">—</h3><p>Total Revenue</p>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-card-header">
+          <h3>Recent Bookings</h3>
+          <button onclick="showSection('bookings')" class="btn btn-ghost btn-sm">View All</button>
+        </div>
+        <div id="admin-recent-bookings"><div class="loading-spinner"><div class="spinner"></div></div></div>
+      </div>
+    </div>
+
+    <!-- ===== VEHICLES SECTION ===== -->
+    <div id="section-vehicles" class="hidden">
+      <div class="page-header">
+        <div><h1>Vehicles</h1><p class="page-subtitle">Manage your fleet inventory</p></div>
+        <button onclick="openAddVehicleModal()" class="btn btn-primary">+ Add Vehicle</button>
+      </div>
+      <div class="table-card">
+        <div class="table-card-header">
+          <h3>All Vehicles</h3>
+          <span id="vehicles-count" style="color:var(--text-dim);font-size:0.82rem;"></span>
+        </div>
+        <div id="vehicles-table"><div class="loading-spinner"><div class="spinner"></div></div></div>
+      </div>
+    </div>
+
+    <!-- ===== BOOKINGS SECTION ===== -->
+    <div id="section-bookings" class="hidden">
+      <div class="page-header">
+        <div><h1>All Bookings</h1><p class="page-subtitle">Manage customer reservations</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="booking-status-filter" onchange="loadBookings()" style="background:var(--dark-3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text);font-family:Inter,sans-serif;font-size:0.88rem;outline:none;">
+            <option value="">All Status</option>
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="active">Active</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-card">
+        <div id="bookings-table"><div class="loading-spinner"><div class="spinner"></div></div></div>
+      </div>
+    </div>
+
+    <!-- ===== USERS SECTION ===== -->
+    <div id="section-users" class="hidden">
+      <div class="page-header">
+        <div><h1>Users</h1><p class="page-subtitle">Registered customers</p></div>
+      </div>
+      <div class="table-card">
+        <div id="users-table"><div class="loading-spinner"><div class="spinner"></div></div></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ===== VEHICLE MODAL ===== -->
+<div class="modal-overlay" id="vehicle-modal">
+  <div class="modal" style="max-width:640px;">
+    <button class="modal-close" onclick="Modal.close('vehicle-modal')">✕</button>
+    <h2 id="vmodal-title" style="margin-bottom:24px;">Add Vehicle</h2>
+    <form id="vehicle-form">
+      <input type="hidden" id="vf-id" />
+      <div class="form-row">
+        <div class="form-group"><label>Brand *</label><input type="text" id="vf-brand" placeholder="e.g. Lamborghini" required /></div>
+        <div class="form-group"><label>Model *</label><input type="text" id="vf-model" placeholder="e.g. Huracán" required /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Year *</label><input type="number" id="vf-year" value="2024" min="2000" max="2030" required /></div>
+        <div class="form-group">
+          <label>Category *</label>
+          <select id="vf-category">
+            <option>Sports</option><option>SUV</option><option>Sedan</option><option>Convertible</option><option>Electric</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Seats *</label><input type="number" id="vf-seats" value="4" min="1" max="9" required /></div>
+        <div class="form-group">
+          <label>Transmission</label>
+          <select id="vf-transmission"><option>Automatic</option><option>Manual</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Fuel Type</label>
+          <select id="vf-fuel"><option>Petrol</option><option>Diesel</option><option>Electric</option><option>Hybrid</option></select>
+        </div>
+        <div class="form-group"><label>Price / Day (₹) *</label><input type="number" id="vf-price" placeholder="e.g. 45000" min="1000" required /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Rating</label><input type="number" id="vf-rating" value="4.5" min="1" max="5" step="0.1" /></div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="vf-status"><option value="available">Available</option><option value="unavailable">Unavailable</option><option value="maintenance">Maintenance</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>Image URL</label><input type="url" id="vf-image" placeholder="https://..." /></div>
+      <div class="form-group"><label>Features (comma-separated)</label><input type="text" id="vf-features" placeholder="Autopilot, Heated Seats, Bose Audio" /></div>
+      <div class="form-group"><label>Description</label><textarea id="vf-desc" rows="3" style="resize:none;"></textarea></div>
+      <div id="vehicle-form-error" class="alert alert-error hidden"></div>
+      <button type="submit" class="btn btn-primary btn-full" id="vehicle-submit-btn">Save Vehicle</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===== UPDATE STATUS MODAL ===== -->
+<div class="modal-overlay" id="status-modal">
+  <div class="modal" style="max-width:400px;">
+    <button class="modal-close" onclick="Modal.close('status-modal')">✕</button>
+    <h2 style="margin-bottom:24px;">Update Booking Status</h2>
+    <input type="hidden" id="sm-booking-id" />
+    <div class="form-group">
+      <label>Booking Status</label>
+      <select id="sm-status">
+        <option value="pending">Pending</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="active">Active</option>
+        <option value="completed">Completed</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Payment Status</label>
+      <select id="sm-payment">
+        <option value="pending">Pending</option>
+        <option value="paid">Paid</option>
+        <option value="refunded">Refunded</option>
+      </select>
+    </div>
+    <button onclick="updateBookingStatus()" class="btn btn-primary btn-full">Update Status</button>
+  </div>
+</div>
+
+<script src="../js/utils.js"></script>
+<script src="../js/mock-api.js"></script>
+<script>
+const API_BASE = '../../backend';
+
+// Admin guard
+if (!Auth.isLoggedIn() || !Auth.isAdmin()) {
+  Toast.error('Unauthorized access');
+  setTimeout(() => { window.location.href = '../index.html'; }, 1000);
+}
+
+function showSection(name) {
+  ['dashboard','vehicles','bookings','users'].forEach(s => {
+    document.getElementById(`section-${s}`).classList.add('hidden');
+    document.getElementById(`nav-${s}`)?.classList.remove('active');
+  });
+  document.getElementById(`section-${name}`).classList.remove('hidden');
+  document.getElementById(`nav-${name}`)?.classList.add('active');
+
+  if (name === 'vehicles') loadVehicles();
+  if (name === 'bookings') loadBookings();
+  if (name === 'users') loadUsers();
+}
+
+// ===== DASHBOARD =====
+async function loadAdminDashboard() {
+  const [vData, bData] = await Promise.all([
+    apiCall('admin.php?action=vehicles'),
+    apiCall('admin.php?action=bookings')
+  ]);
+
+  if (vData.success) {
+    document.getElementById('admin-stat-vehicles').textContent = vData.data.length;
+  }
+  if (bData.success) {
+    const bookings = bData.data;
+    document.getElementById('admin-stat-bookings').textContent = bookings.length;
+    document.getElementById('admin-stat-pending').textContent = bookings.filter(b => b.status === 'pending').length;
+    const rev = bookings.filter(b => !['cancelled'].includes(b.status)).reduce((s, b) => s + b.total_amount, 0);
+    document.getElementById('admin-stat-revenue').textContent = formatINR(rev);
+
+    renderRecentBookings(bookings.slice(0, 8));
+  }
+}
+
+function renderRecentBookings(bookings) {
+  const container = document.getElementById('admin-recent-bookings');
+  if (!bookings.length) { container.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><p>No bookings yet</p></div>'; return; }
+  container.innerHTML = bookingTable(bookings);
+}
+
+// ===== VEHICLES =====
+async function loadVehicles() {
+  const container = document.getElementById('vehicles-table');
+  showLoader(container);
+  const data = await apiCall('admin.php?action=vehicles');
+  if (!data.success) { container.innerHTML = `<div class="empty-state"><p>${data.message}</p></div>`; return; }
+
+  document.getElementById('vehicles-count').textContent = `${data.data.length} vehicles`;
+
+  container.innerHTML = `<div style="overflow-x:auto;"><table class="data-table">
+    <thead><tr>
+      <th>Vehicle</th><th>Category</th><th>Seats</th><th>Fuel</th><th>Price/Day</th><th>Rating</th><th>Status</th><th>Actions</th>
+    </tr></thead>
+    <tbody>
+      ${data.data.map(v => `
+        <tr>
+          <td>
+            <div class="td-vehicle">
+              <img src="${v.image_url}" class="td-vehicle-img" onerror="this.style.display='none'" />
+              <div><div class="td-vehicle-name">${v.brand} ${v.model}</div><div class="td-vehicle-brand">${v.year}</div></div>
+            </div>
+          </td>
+          <td>${v.category}</td>
+          <td>${v.seats}</td>
+          <td>${v.fuel_type}</td>
+          <td class="td-amount">${formatINR(v.price_per_day)}</td>
+          <td>⭐ ${v.rating}</td>
+          <td><span class="badge badge-${v.status === 'available' ? 'available' : 'unavailable'}">${capitalize(v.status)}</span></td>
+          <td>
+            <div class="action-btns">
+              <button class="action-btn action-btn-edit" onclick="editVehicle(${v.id})" title="Edit">✏️</button>
+              <button class="action-btn action-btn-delete" onclick="deleteVehicle(${v.id})" title="Delete">🗑️</button>
+            </div>
+          </td>
+        </tr>
+      `).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+function openAddVehicleModal() {
+  document.getElementById('vmodal-title').textContent = 'Add New Vehicle';
+  document.getElementById('vehicle-form').reset();
+  document.getElementById('vf-id').value = '';
+  document.getElementById('vehicle-submit-btn').textContent = 'Add Vehicle';
+  Modal.open('vehicle-modal');
+}
+
+async function editVehicle(id) {
+  const data = await apiCall(`vehicles.php?action=detail&id=${id}`);
+  if (!data.success) { Toast.error('Failed to load vehicle'); return; }
+  const v = data.data;
+  document.getElementById('vmodal-title').textContent = 'Edit Vehicle';
+  document.getElementById('vf-id').value = v.id;
+  document.getElementById('vf-brand').value = v.brand;
+  document.getElementById('vf-model').value = v.model;
+  document.getElementById('vf-year').value = v.year;
+  document.getElementById('vf-category').value = v.category;
+  document.getElementById('vf-seats').value = v.seats;
+  document.getElementById('vf-transmission').value = v.transmission;
+  document.getElementById('vf-fuel').value = v.fuel_type;
+  document.getElementById('vf-price').value = v.price_per_day;
+  document.getElementById('vf-rating').value = v.rating;
+  document.getElementById('vf-status').value = v.status;
+  document.getElementById('vf-image').value = v.image_url;
+  document.getElementById('vf-features').value = Array.isArray(v.features) ? v.features.join(', ') : v.features;
+  document.getElementById('vf-desc').value = v.description;
+  document.getElementById('vehicle-submit-btn').textContent = 'Update Vehicle';
+  Modal.open('vehicle-modal');
+}
+
+document.getElementById('vehicle-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = document.getElementById('vf-id').value;
+  const isEdit = !!id;
+
+  const payload = {
+    brand: document.getElementById('vf-brand').value,
+    model: document.getElementById('vf-model').value,
+    year: parseInt(document.getElementById('vf-year').value),
+    category: document.getElementById('vf-category').value,
+    seats: parseInt(document.getElementById('vf-seats').value),
+    transmission: document.getElementById('vf-transmission').value,
+    fuel_type: document.getElementById('vf-fuel').value,
+    price_per_day: parseFloat(document.getElementById('vf-price').value),
+    rating: parseFloat(document.getElementById('vf-rating').value),
+    status: document.getElementById('vf-status').value,
+    image_url: document.getElementById('vf-image').value,
+    features: document.getElementById('vf-features').value,
+    description: document.getElementById('vf-desc').value,
+  };
+
+  const btn = document.getElementById('vehicle-submit-btn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+
+  const endpoint = isEdit
+    ? `admin.php?action=update_vehicle&id=${id}`
+    : 'admin.php?action=add_vehicle';
+  const data = await apiCall(endpoint, 'POST', payload);
+  btn.disabled = false; btn.textContent = isEdit ? 'Update Vehicle' : 'Add Vehicle';
+
+  if (data.success) {
+    Toast.success(data.message);
+    Modal.close('vehicle-modal');
+    loadVehicles();
+    loadAdminDashboard();
+  } else {
+    document.getElementById('vehicle-form-error').textContent = data.message;
+    document.getElementById('vehicle-form-error').classList.remove('hidden');
+  }
+});
+
+async function deleteVehicle(id) {
+  confirmAction('Delete this vehicle? This cannot be undone.', async () => {
+    const data = await apiCall(`admin.php?action=delete_vehicle&id=${id}`, 'DELETE');
+    if (data.success) { Toast.success('Vehicle deleted'); loadVehicles(); loadAdminDashboard(); }
+    else Toast.error(data.message);
+  });
+}
+
+// ===== BOOKINGS =====
+async function loadBookings() {
+  const container = document.getElementById('bookings-table');
+  showLoader(container);
+  const status = document.getElementById('booking-status-filter').value;
+  const data = await apiCall(`admin.php?action=bookings`);
+  if (!data.success) { container.innerHTML = '<div class="empty-state"><p>Failed to load bookings</p></div>'; return; }
+  let filtered = data.data;
+  if (status) filtered = filtered.filter(b => b.status === status);
+  container.innerHTML = bookingTable(filtered);
+}
+
+function bookingTable(bookings) {
+  if (!bookings.length) return '<div class="empty-state"><div class="empty-icon">📋</div><p>No bookings found</p></div>';
+  return `<div style="overflow-x:auto;"><table class="data-table">
+    <thead><tr>
+      <th>#ID</th><th>Customer</th><th>Vehicle</th><th>Pick-up</th><th>Return</th><th>Days</th><th>Amount</th><th>Status</th><th>Payment</th><th>Actions</th>
+    </tr></thead>
+    <tbody>
+      ${bookings.map(b => `
+        <tr>
+          <td style="color:var(--text-dim);font-size:0.8rem;">#${b.id}</td>
+          <td><div style="font-weight:500;">${b.user_name}</div><div style="font-size:0.75rem;color:var(--text-dim);">${b.user_email}</div></td>
+          <td>
+            <div class="td-vehicle">
+              <img src="${b.image_url}" class="td-vehicle-img" onerror="this.style.display='none'" />
+              <div><div class="td-vehicle-name">${b.brand} ${b.model}</div><div class="td-vehicle-brand">${b.year}</div></div>
+            </div>
+          </td>
+          <td>${formatDate(b.pickup_date)}</td>
+          <td>${formatDate(b.return_date)}</td>
+          <td>${b.total_days}</td>
+          <td class="td-amount">${formatINR(b.total_amount)}</td>
+          <td><span class="badge badge-${b.status}">${capitalize(b.status)}</span></td>
+          <td><span class="badge badge-${b.payment_status === 'paid' ? 'active' : b.payment_status === 'refunded' ? 'cancelled' : 'pending'}">${capitalize(b.payment_status)}</span></td>
+          <td>
+            <div class="action-btns">
+              <button class="action-btn action-btn-edit" onclick="openStatusModal(${b.id}, '${b.status}', '${b.payment_status}')" title="Update Status">✏️</button>
+            </div>
+          </td>
+        </tr>
+      `).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+function openStatusModal(id, status, paymentStatus) {
+  document.getElementById('sm-booking-id').value = id;
+  document.getElementById('sm-status').value = status;
+  document.getElementById('sm-payment').value = paymentStatus;
+  Modal.open('status-modal');
+}
+
+async function updateBookingStatus() {
+  const id = document.getElementById('sm-booking-id').value;
+  const status = document.getElementById('sm-status').value;
+  const payment_status = document.getElementById('sm-payment').value;
+
+  const data = await apiCall(`admin.php?action=update_booking&id=${id}`, 'POST', { status, payment_status });
+  if (data.success) { Toast.success('Status updated'); Modal.close('status-modal'); loadBookings(); loadAdminDashboard(); }
+  else Toast.error(data.message);
+}
+
+// ===== USERS (via bookings join) =====
+async function loadUsers() {
+  const container = document.getElementById('users-table');
+  showLoader(container);
+  const data = await apiCall('admin.php?action=users');
+  if (!data.success) { container.innerHTML = '<p>Failed</p>'; return; }
+
+  const users = data.data;
+  if (!users.length) { container.innerHTML = '<div class="empty-state"><p>No users yet</p></div>'; return; }
+
+  container.innerHTML = `<div style="overflow-x:auto;"><table class="data-table">
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th></tr></thead>
+    <tbody>
+      ${users.map(u => `
+        <tr>
+          <td><div style="font-weight:500;">${u.name}</div></td>
+          <td>${u.email}</td>
+          <td>${u.phone || '—'}</td>
+          <td><span class="badge ${u.role === 'admin' ? 'badge-active' : 'badge-available'}">${u.role}</span></td>
+        </tr>
+      `).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+function formatDate(d) { return new Date(d).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }); }
+function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+
+// Close modals on overlay click
+['vehicle-modal','status-modal'].forEach(id => {
+  document.getElementById(id).addEventListener('click', (e) => {
+    if (e.target === document.getElementById(id)) Modal.close(id);
+  });
+});
+
+loadAdminDashboard();
+</script>
+</body>
+</html>
